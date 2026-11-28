@@ -6,131 +6,34 @@
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <title>Startseite Mockup Preview (intern)</title>
   <style>
-    :root {
-      --bg: #12141c;
-      --panel: #1c2030;
-      --text: #f2f4f8;
-      --muted: #9aa3b5;
-      --accent: #e5fefe;
-      --line: rgba(255, 255, 255, 0.12);
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font: 14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
-    }
-    .shell {
-      display: grid;
-      grid-template-rows: auto 1fr;
-      height: 100%;
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px 16px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--line);
-      background: var(--panel);
-    }
-    .label {
-      color: var(--muted);
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .tabs {
-      display: inline-flex;
-      gap: 8px;
-    }
-    button {
-      appearance: none;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--text);
-      border-radius: 8px;
-      padding: 8px 12px;
-      cursor: pointer;
-    }
-    button[aria-pressed="true"] {
-      background: var(--accent);
-      color: #12141c;
-      border-color: transparent;
-      font-weight: 600;
-    }
-    .links {
-      margin-left: auto;
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .links a {
-      color: var(--accent);
-      text-decoration: none;
-      font-size: 13px;
-    }
-    .links a:hover { text-decoration: underline; }
-    .frame-wrap {
-      position: relative;
-      min-height: 0;
-      background: #0b0d12;
-    }
+    html, body { margin: 0; height: 100%; background: #faf9f5; }
     iframe {
-      position: absolute;
+      position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       border: 0;
       background: #faf9f5;
     }
-    iframe[hidden] { display: none; }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <div>
-        <div class="label">Interner Mockup-Preview</div>
-        <div>Startseite · Desktop / Mobil</div>
-      </div>
-      <div class="tabs" role="tablist" aria-label="Ansicht wählen">
-        <button type="button" id="tab-desktop" role="tab" aria-pressed="true" aria-controls="frame-desktop">Desktop</button>
-        <button type="button" id="tab-mobile" role="tab" aria-pressed="false" aria-controls="frame-mobile">Mobil</button>
-      </div>
-      <div class="links">
-        <a href="./desktop.html" target="_blank" rel="noopener">Desktop voll öffnen</a>
-        <a href="./mobile.html" target="_blank" rel="noopener">Mobil voll öffnen</a>
-      </div>
-    </header>
-    <div class="frame-wrap">
-      <iframe id="frame-desktop" title="Startseite Desktop Mockup" src="./desktop.html"></iframe>
-      <iframe id="frame-mobile" title="Startseite Mobil Mockup" src="./mobile.html" hidden></iframe>
-    </div>
-  </div>
+  <iframe id="mockup" title="Startseite Mockup" src="./desktop.html"></iframe>
   <script>
     (function () {
-      var desktopBtn = document.getElementById("tab-desktop");
-      var mobileBtn = document.getElementById("tab-mobile");
-      var desktopFrame = document.getElementById("frame-desktop");
-      var mobileFrame = document.getElementById("frame-mobile");
+      var frame = document.getElementById("mockup");
+      var mobileUa = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      var mq = window.matchMedia("(max-width: 900px)");
 
-      function show(view) {
-        var isDesktop = view === "desktop";
-        desktopBtn.setAttribute("aria-pressed", String(isDesktop));
-        mobileBtn.setAttribute("aria-pressed", String(!isDesktop));
-        desktopFrame.hidden = !isDesktop;
-        mobileFrame.hidden = isDesktop;
-        history.replaceState(null, "", "#" + view);
+      function pick() {
+        var useMobile = mobileUa || mq.matches;
+        var next = useMobile ? "./mobile.html" : "./desktop.html";
+        if (frame.getAttribute("src") !== next) frame.setAttribute("src", next);
       }
 
-      desktopBtn.addEventListener("click", function () { show("desktop"); });
-      mobileBtn.addEventListener("click", function () { show("mobile"); });
-
-      var initial = (location.hash || "").replace("#", "");
-      show(initial === "mobile" ? "mobile" : "desktop");
+      pick();
+      if (typeof mq.addEventListener === "function") mq.addEventListener("change", pick);
+      else if (typeof mq.addListener === "function") mq.addListener(pick);
     })();
   </script>
 </body>
