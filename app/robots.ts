@@ -12,7 +12,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/font-test/", ...conditionalDisallow],
+        disallow: ["/api/", "/font-test/", "/preview/", ...conditionalDisallow],
+
       },
       { userAgent: "GPTBot", allow: "/" },
       { userAgent: "ChatGPT-User", allow: "/" },
