@@ -42,7 +42,37 @@ const nextConfig: NextConfig = {
     inlineCss: true,
   },
   async headers() {
+    // Self-contained HTML mockup bundles need blob:/data: for nested frames,
+    // fonts and scripts. Keep this scoped to the obscure preview path only.
+    const previewMockupCsp = [
+      "default-src 'self' blob: data:",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:",
+      "style-src 'self' 'unsafe-inline' blob: data:",
+      "img-src 'self' data: blob: https:",
+      "font-src 'self' data: blob:",
+      "frame-src 'self' blob: data:",
+      "connect-src 'self' blob: data:",
+      "worker-src 'self' blob: data:",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'self'",
+      "object-src 'none'",
+    ].join("; ");
+
     return [
+      {
+        source: "/preview/dd061efeb680795a55414d75419075a3/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-XSS-Protection", value: "0" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "geolocation=(), microphone=(), camera=()" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains; preload" },
+          { key: "Content-Security-Policy", value: previewMockupCsp },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
       {
         source: "/:path*",
         headers: [
@@ -57,6 +87,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+
   async redirects() {
     return [
       { source: "/legal/impressum", destination: "/impressum", permanent: true },
