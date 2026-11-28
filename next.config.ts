@@ -42,22 +42,24 @@ const nextConfig: NextConfig = {
     inlineCss: true,
   },
   async headers() {
-    // Self-contained HTML mockup bundles need blob:/data: for nested frames,
-    // fonts and scripts. Keep this scoped to the obscure preview path only.
+    // Design-tool HTML bundles unpack to blob: docs and then load CDN scripts
+    // (e.g. React from unpkg.com). Without https: in script-src the page stays
+    // blank/white. Keep this scoped to the obscure preview path only.
     const previewMockupCsp = [
-      "default-src 'self' blob: data:",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:",
-      "style-src 'self' 'unsafe-inline' blob: data:",
+      "default-src 'self' blob: data: https:",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https:",
+      "style-src 'self' 'unsafe-inline' blob: data: https:",
       "img-src 'self' data: blob: https:",
-      "font-src 'self' data: blob:",
-      "frame-src 'self' blob: data:",
-      "connect-src 'self' blob: data:",
-      "worker-src 'self' blob: data:",
+      "font-src 'self' data: blob: https:",
+      "frame-src 'self' blob: data: https:",
+      "connect-src 'self' blob: data: https:",
+      "worker-src 'self' blob: data: https:",
       "base-uri 'self'",
       "form-action 'self'",
       "frame-ancestors 'self'",
       "object-src 'none'",
     ].join("; ");
+
 
     // Catch-all first; preview overrides must come after so CSP/XFO win when
     // both sources match (Next merges overlapping header rules).
